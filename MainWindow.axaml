@@ -1,0 +1,237 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="MonkeModManager.MainWindow"
+        Title="Wasted Mod Manager"
+        Width="1180" Height="780"
+        MinWidth="800" MinHeight="560"
+        RequestedThemeVariant="Dark"
+        Icon="avares://MonkeModManager/Assets/mmm-ico.png"
+        Loaded="Extras_OnLoaded"
+        Name="MainWin">
+
+	<Window.Styles>
+		<Style Selector="TabItem">
+			<Setter Property="FontSize" Value="16" />
+			<Setter Property="Width" Value="210" />
+			<Setter Property="Margin" Value="10,3" />
+			<Setter Property="Padding" Value="16,11" />
+			<Setter Property="CornerRadius" Value="10" />
+		</Style>
+		<Style Selector="TabItem:selected /template/ Border#PART_LayoutRoot">
+			<Setter Property="Background" Value="#2A0D12" />
+		</Style>
+		<Style Selector="TabItem /template/ Border#PART_SelectedPipe">
+			<Setter Property="IsVisible" Value="False" />
+		</Style>
+		<Style Selector="Border.card">
+			<Setter Property="Background" Value="#080808" />
+			<Setter Property="CornerRadius" Value="18" />
+			<Setter Property="Padding" Value="24" />
+		</Style>
+		<Style Selector="Button.launch">
+			<Setter Property="Background" Value="#B60C27" />
+			<Setter Property="Foreground" Value="White" />
+			<Setter Property="CornerRadius" Value="12" />
+			<Setter Property="Padding" Value="40,14" />
+		</Style>
+		<Style Selector="Button.launch:pointerover /template/ ContentPresenter">
+			<Setter Property="Background" Value="#D3102F" />
+			<Setter Property="Foreground" Value="White" />
+		</Style>
+		<Style Selector="Button.side">
+			<Setter Property="Width" Value="260" />
+			<Setter Property="Padding" Value="14,10" />
+			<Setter Property="CornerRadius" Value="10" />
+		</Style>
+	</Window.Styles>
+
+	<Grid Name="MainGrid" RowDefinitions="Auto,*,Auto">
+
+		<!-- Top bar (your code adds the bell on the right) -->
+		<StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="22,14">
+			<Image Source="avares://MonkeModManager/Assets/wasted-logo.png" Height="24" />
+			<TextBlock Name="TitleText" Text="v1" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
+		</StackPanel>
+
+		<TabControl Grid.Row="1" TabStripPlacement="Left" Margin="4,0,12,12" SelectedIndex="1">
+
+			<!-- Welcome panel (disabled so it can't be selected) -->
+			<TabItem IsEnabled="False">
+				<TabItem.Header>
+					<StackPanel Orientation="Horizontal" Spacing="12">
+						<Border Width="48" Height="48" CornerRadius="24" ClipToBounds="True" Background="#B60C27">
+							<Image Name="AvatarImage" Stretch="UniformToFill" />
+						</Border>
+						<StackPanel VerticalAlignment="Center">
+							<TextBlock Text="Welcome back," FontSize="12" Foreground="#999999" />
+							<TextBlock Name="WelcomeName" Text="IamDoom" FontSize="18" FontWeight="Bold"
+							           Foreground="White" MaxWidth="110" TextTrimming="CharacterEllipsis" />
+						</StackPanel>
+					</StackPanel>
+				</TabItem.Header>
+			</TabItem>
+
+			<TabItem Header="Home">
+				<ScrollViewer Margin="12,0,0,0">
+					<StackPanel Spacing="16">
+						<Border Classes="card" MinHeight="380">
+							<StackPanel VerticalAlignment="Center" Spacing="18">
+								<Image Source="avares://MonkeModManager/Assets/wasted-logo.png" Height="90" />
+								<TextBlock Text="GORILLA TAG MOD MANAGER" LetterSpacing="3" FontWeight="Bold"
+								           Foreground="#AAAAAA" HorizontalAlignment="Center" />
+								<Button Classes="launch" HorizontalAlignment="Center" Click="LaunchBtn_OnClick">
+									<TextBlock Text="▶  Launch Game" FontSize="18" FontWeight="Bold" />
+								</Button>
+							</StackPanel>
+						</Border>
+						<Border Classes="card">
+							<StackPanel Spacing="6">
+								<TextBlock Text="ANNOUNCEMENTS" LetterSpacing="2" FontWeight="Bold" Foreground="White" />
+								<TextBlock Name="AnnouncementText" Text="The Basic Modpack is coming soon." Foreground="#999999" TextWrapping="Wrap" />
+							</StackPanel>
+						</Border>
+					</StackPanel>
+				</ScrollViewer>
+			</TabItem>
+
+			<TabItem Header="Mods">
+				<Border Name="ModsThingy" BorderThickness="2" CornerRadius="18" Margin="12,0,0,0">
+					<ScrollViewer HorizontalScrollBarVisibility="Disabled" Padding="12">
+						<StackPanel Spacing="8">
+							<Grid ColumnDefinitions="*,Auto,Auto">
+								<TextBox Name="SearchBox" Watermark="Search mods..."
+								         TextChanged="SearchBox_OnTextChanged" />
+								<ComboBox Grid.Column="1" Name="SortBox" Width="170" Margin="6,0,0,0"
+								          SelectedIndex="0" SelectionChanged="SortBox_OnSelectionChanged">
+									<ComboBoxItem Content="Group" />
+									<ComboBoxItem Content="Alphabetical (A-Z)" />
+									<ComboBoxItem Content="Author" />
+								</ComboBox>
+								<Button Grid.Column="2" Name="CheckNowButton" Margin="6,0,0,0" Content="↻ Check for updates" Click="CheckNow_OnClick" />
+							</Grid>
+							<ItemsControl Name="ItemControl0" Padding="0,0,0,35">
+								<ItemsControl.ItemsPanel>
+									<ItemsPanelTemplate>
+										<StackPanel Spacing="6" />
+									</ItemsPanelTemplate>
+								</ItemsControl.ItemsPanel>
+							</ItemsControl>
+						</StackPanel>
+					</ScrollViewer>
+				</Border>
+			</TabItem>
+
+			<TabItem Header="Clips">
+				<Border Classes="card" Margin="12,0,0,0">
+					<ScrollViewer>
+						<StackPanel Spacing="8">
+							<TextBlock Text="CLIPS" LetterSpacing="2" FontWeight="Bold" Foreground="White" Margin="0,12,0,0" />
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<Button Content="Choose Folder" Click="ClipsFolder_OnClick" />
+								<Button Content="Refresh" Click="RefreshClips_OnClick" />
+							</StackPanel>
+							<StackPanel Name="ClipsPanel" Spacing="6" />
+						</StackPanel>
+					</ScrollViewer>
+				</Border>
+			</TabItem>
+
+			<TabItem Header="Community">
+				<Border Classes="card" Margin="12,0,0,0">
+					<StackPanel Spacing="10" HorizontalAlignment="Left">
+						<TextBlock Text="COMMUNITY" LetterSpacing="2" FontWeight="Bold" Foreground="White" Margin="0,12,0,0" />
+						<Button Classes="side" Content="Join the Discord" Click="JoinDiscord_OnClick" />
+						<Button Classes="side" Content="Mod List on GitHub" Click="ModList_OnClick" />
+						<Button Classes="side" Content="Send Feedback" Click="Feedback_OnClick" />
+					</StackPanel>
+				</Border>
+			</TabItem>
+
+			<TabItem Header="Settings">
+				<Border Classes="card" Margin="12,0,0,0">
+					<ScrollViewer>
+						<StackPanel Spacing="10" HorizontalAlignment="Left">
+							<TextBlock Text="ACCOUNT" LetterSpacing="2" FontWeight="Bold" Foreground="White" Margin="0,12,0,0" />
+							<Button Name="SignInButton" Classes="side" Content="Sign in with Discord"
+							        Background="#5865F2" Click="SignIn_OnClick" />
+							<Button Name="SignOutButton" Classes="side" Content="Log out" IsVisible="False"
+							        Click="SignOut_OnClick" />
+
+							<TextBlock Text="PROFILE" LetterSpacing="2" FontWeight="Bold" Foreground="White" Margin="0,12,0,0" />
+							<ComboBox Name="ProfileBox" Width="260" SelectionChanged="ProfileBox_OnSelectionChanged" />
+							<Expander Name="ProfileExpander" Header="Edit this profile" Width="420">
+								<StackPanel Spacing="8">
+									<Grid ColumnDefinitions="*,Auto">
+										<TextBox Name="NewProfileName" Watermark="New profile name" />
+										<Button Grid.Column="1" Margin="6,0,0,0" Content="Create" Click="NewProfile_OnClick" />
+									</Grid>
+									<TextBlock Text="Ticked mods load in this profile:" Foreground="#999999" />
+									<StackPanel Name="ProfileModsPanel" />
+								</StackPanel>
+							</Expander>
+
+							<TextBlock Text="APP" LetterSpacing="2" FontWeight="Bold" Foreground="White" Margin="0,12,0,0" />
+							<Grid ColumnDefinitions="*,Auto" Width="260">
+								<TextBox Name="NameBox" Watermark="Your name" />
+								<Button Grid.Column="1" Margin="6,0,0,0" Content="Save" Click="SaveName_OnClick" />
+							</Grid>
+							<Button Classes="side" Content="Change Avatar" Click="ChangeAvatar_OnClick" />
+							<Menu>
+								<MenuItem x:Name="DisableEnable" Header="Disable Mods" Click="DisableAll_OnClick" />
+							</Menu>
+							<Button Classes="side" Content="Install From Disk" Click="InstallFromDiskBtn_OnClick" />
+							<Button Classes="side" Content="Edit Configs" Click="Config_OnClick" />
+							<Button Classes="side" Content="Open Mods Folder" Click="OpenModsFolder_OnClick" />
+							<Button Classes="side" Content="Open Game Folder" Click="OpenGamePath_OnClick" />
+							<Button Classes="side" Content="Change Game Path" Click="ResetGamePath_OnClick" />
+						</StackPanel>
+					</ScrollViewer>
+				</Border>
+			</TabItem>
+
+			<TabItem Name="AdminTab" Header="Admin" IsVisible="False">
+				<Border Classes="card" Margin="12,0,0,0">
+					<ScrollViewer>
+						<StackPanel Name="AdminPanel" Spacing="8" MaxWidth="560" HorizontalAlignment="Left" Width="460">
+							<TextBlock Text="ADMIN" LetterSpacing="2" FontWeight="Bold" Foreground="White" />
+							<TextBox Name="TokenBox" PasswordChar="•" Watermark="GitHub token" />
+							<Button Content="Load List" Click="AdminLoad_OnClick" />
+							<ComboBox Name="AdminModBox" HorizontalAlignment="Stretch"
+							          SelectionChanged="AdminModBox_OnSelectionChanged" />
+							<TextBox Name="AdminName" Watermark="Mod name" />
+							<TextBox Name="AdminUrl" Watermark="Download link (.dll or .zip), empty for a modpack" />
+							<TextBox Name="AdminVersion" Watermark="Version, e.g. 1.0.0" />
+							<TextBox Name="AdminAuthor" Watermark="Author" />
+							<TextBox Name="AdminGroup" Watermark="Category, e.g. Core, Libraries, Gameplay, Cosmetic, Utility" />
+							<TextBox Name="AdminIncludes" Watermark="Modpack only: mod names it includes, separated by commas" />
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<Button Classes="launch" Padding="20,8" Content="Publish" Click="AdminSave_OnClick" />
+								<Button Name="AdminDelete" Content="Delete" Click="AdminDelete_OnClick" />
+							</StackPanel>
+							<TextBlock Name="AdminStatus" Foreground="#999999" TextWrapping="Wrap" />
+
+							<TextBlock Text="ANNOUNCEMENT" LetterSpacing="2" FontWeight="Bold" Foreground="White" Margin="0,16,0,0" />
+							<TextBox Name="AdminAnnouncement" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"
+							         Watermark="Type your announcement" />
+							<Button Content="Post Announcement" Click="PostAnnouncement_OnClick" />
+
+							<TextBlock Text="CATEGORY COLOUR" LetterSpacing="2" FontWeight="Bold" Foreground="White" Margin="0,16,0,0" />
+							<TextBox Name="AdminCategory" Watermark="Category, e.g. Gameplay" />
+							<TextBox Name="AdminColor" Watermark="Colour, e.g. red or #B60C27" />
+							<Button Content="Save Colour" Click="SaveColor_OnClick" />
+							<TextBlock Name="AdminStatus2" Foreground="#999999" TextWrapping="Wrap" />
+						</StackPanel>
+					</ScrollViewer>
+				</Border>
+			</TabItem>
+		</TabControl>
+
+		<!-- Not shown, but your code still refers to these -->
+		<Image Name="MenuImage" IsVisible="False" />
+		<ProgressBar Name="ProgressBarAtStart" IsVisible="False" />
+
+		<Border Grid.Row="2" Name="MsgBox0Border" Padding="14,5" BorderThickness="0,1,0,0" BorderBrush="#222222">
+			<TextBlock Name="MessageBox0" Text="Ready" FontSize="12" />
+		</Border>
+	</Grid>
+</Window>
